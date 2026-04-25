@@ -1,0 +1,54 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Book {
+  id         String     @id @default(cuid())
+  title      String
+  cover      String?
+  synopsis   String?
+  status     String     @default("ongoing") // ongoing, completed, paused
+  created_at DateTime   @default(now())
+  updated_at DateTime   @updatedAt
+  chapters   Chapter[]
+  lores      Lore[]
+}
+
+model Chapter {
+  id          String   @id @default(cuid())
+  book_id     String
+  book        Book     @relation(fields: [book_id], references: [id], onDelete: Cascade)
+  title       String
+  content     String
+  word_count  Int      @default(0)
+  order_index Int      @default(0)
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+}
+
+model Lore {
+  id          String   @id @default(cuid())
+  book_id     String
+  book        Book     @relation(fields: [book_id], references: [id], onDelete: Cascade)
+  category    String   // e.g., "character", "item", "location", "faction"
+  name        String
+  description String
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+}
+
+model AiLog {
+  id          String   @id @default(cuid())
+  user_prompt String
+  ai_response String
+  model_used  String
+  created_at  DateTime @default(now())
+}
